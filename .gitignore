@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Dev mail outbox
+var/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
