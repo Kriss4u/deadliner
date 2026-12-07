@@ -9,7 +9,7 @@ const STEPS = [
   },
   {
     title: 'Ship before the deadline',
-    text: 'Submit the result: a live demo, the repo and a short write-up. The commit at the deadline is pinned.',
+    text: 'Submit the result: a live demo, the repo and a short write-up. The latest commit is pinned when you submit.',
   },
   {
     title: 'Let developers vote',
@@ -50,20 +50,34 @@ function heroPreview(): SafeHtml {
   </figure>`;
 }
 
-export function homePage(ctx: ViewContext, notice: SafeHtml = html``): SafeHtml {
+export function homePage(ctx: ViewContext, notice: SafeHtml, feedHtml: SafeHtml): SafeHtml {
+  const noticeBar = notice.value ? html`<div class="container notice-bar">${notice}</div>` : '';
+  if (ctx.user) {
+    return layout({
+      ctx,
+      title: 'Deadliner',
+      nav: 'feed',
+      body: html`${noticeBar}
+        <section class="container welcome-strip">
+          <h1>Hi, ${ctx.user.displayName ?? ctx.user.login}</h1>
+          <p class="muted">${ctx.user.reputation} reputation · ${ctx.user.currentStreak} goals in a row</p>
+        </section>
+        ${feedHtml}`,
+    });
+  }
   return layout({
     ctx,
     title: 'Deadliner',
     nav: 'feed',
     body: html`
-      ${notice.value ? html`<div class="container notice-bar">${notice}</div>` : ''}
+      ${noticeBar}
       <section class="hero">
         <div class="container hero-inner">
           <div class="hero-copy">
             <h1>Finish what you start.</h1>
             <p class="lead">Set a deadline for your side project, ship it, and let other developers decide whether it is really done.</p>
             <div class="hero-actions">
-              <a href="${ctx.user ? '/goals/new' : '/login'}" class="btn btn-primary">Start a goal</a>
+              <a href="/login" class="btn btn-primary">Start a goal</a>
               <a href="/how-it-works" class="btn btn-ghost">How it works</a>
             </div>
           </div>
@@ -73,15 +87,7 @@ export function homePage(ctx: ViewContext, notice: SafeHtml = html``): SafeHtml 
       <section class="container section">
         ${steps()}
       </section>
-      <section class="container section">
-        <div class="section-head">
-          <h2>Waiting for votes</h2>
-        </div>
-        <div class="empty-state">
-          <p class="empty-title">No goals to review yet</p>
-          <p>Goals appear here after their deadline, for seven days of voting.</p>
-        </div>
-      </section>
+      ${feedHtml}
     `,
   });
 }

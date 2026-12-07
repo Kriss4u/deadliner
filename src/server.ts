@@ -12,6 +12,12 @@ const server = app.listen(config.PORT, () => {
   console.log(`Deadliner is running at ${config.APP_URL} (${config.NODE_ENV})`);
 });
 
+// Move goals past their deadlines every few minutes while the server is awake.
+const lifecycleTimer = setInterval(() => {
+  deps.lifecycle.advance().catch((err: Error) => console.error('Goal lifecycle failed:', err.message));
+}, 5 * 60_000);
+lifecycleTimer.unref();
+
 // Clean up expired sessions once an hour.
 const cleanup = setInterval(() => {
   deps.sessions.deleteExpired().catch((err: Error) => console.error('Session cleanup failed:', err.message));

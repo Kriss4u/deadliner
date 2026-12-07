@@ -16,6 +16,11 @@ const NOTICES: Record<string, string> = {
   signed_out: 'You have been signed out.',
   sessions_revoked: 'Signed out of all other devices.',
   account_deleted: 'Your account and all its data have been deleted.',
+  goal_created: 'Goal created. The clock is ticking!',
+  goal_updated: 'Goal updated.',
+  goal_submitted: 'Submitted. Voting opens when the deadline passes.',
+  goal_deleted: 'Goal deleted.',
+  vote_cast: 'Thanks for reviewing! Your vote is in.',
 };
 
 const ERRORS: Record<string, string> = {

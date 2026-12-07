@@ -220,7 +220,7 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 .stack { display: grid; gap: 16px; }
 .inline-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 8px; }
 .row-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-.field { display: grid; gap: 6px; font-size: 0.875rem; font-weight: 500; color: var(--ink-2); }
+.field { display: grid; align-content: start; gap: 6px; font-size: 0.875rem; font-weight: 500; color: var(--ink-2); }
 .input {
   font: 400 1rem/1.4 var(--font); color: var(--ink); background: var(--bg);
   border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
@@ -311,4 +311,86 @@ button.btn { appearance: none; }
   .qr { max-width: 220px; }
   .codes { grid-template-columns: minmax(0, 1fr); }
   .user-login { display: none; }
+}
+
+/* ==========================================================================
+   Feed & goal cards
+   ========================================================================== */
+.welcome-strip { padding-top: clamp(28px, 4vw, 48px); }
+.welcome-strip h1 { font-size: clamp(1.75rem, 3vw, 2.25rem); margin-bottom: 4px; }
+.welcome-strip + .section { padding-top: 24px; }
+
+.tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 10px; flex-wrap: wrap; }
+.tab { padding: 7px 14px; border-radius: 7px; font-size: 0.875rem; font-weight: 500; text-decoration: none; color: var(--ink-2); }
+.tab:hover { color: var(--ink); }
+.tab[aria-current='page'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+
+.goal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.goal-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 10px; transition: border-color 0.15s, transform 0.15s; }
+.goal-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.goal-card h3 { margin: 0; font-size: 1.0625rem; }
+.goal-card h3 a { text-decoration: none; }
+.stretched::after { content: ''; position: absolute; inset: 0; }
+.goal-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.goal-card .repo { margin: 0; color: var(--muted); font-size: 0.8125rem; }
+.goal-card-meta { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.author { display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 500; color: var(--ink-2); }
+.author .avatar { width: 22px; height: 22px; font-size: 0.6875rem; }
+
+.meter { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.meter span { display: block; height: 100%; border-radius: inherit; background: var(--ink-2); }
+.meter-voting span { background: var(--accent); }
+.meter-done span { background: var(--success); }
+.meter-failed span { background: var(--danger); }
+.w-0{width:0%} .w-5{width:5%} .w-10{width:10%} .w-15{width:15%} .w-20{width:20%} .w-25{width:25%} .w-30{width:30%} .w-35{width:35%} .w-40{width:40%} .w-45{width:45%} .w-50{width:50%} .w-55{width:55%} .w-60{width:60%} .w-65{width:65%} .w-70{width:70%} .w-75{width:75%} .w-80{width:80%} .w-85{width:85%} .w-90{width:90%} .w-95{width:95%} .w-100{width:100%}
+
+/* ==========================================================================
+   Goal form & page
+   ========================================================================== */
+.back { display: inline-block; margin-bottom: 16px; color: var(--muted); text-decoration: none; font-size: 0.875rem; }
+.back:hover { color: var(--ink); }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.hint { font-size: 0.8125rem; color: var(--muted); font-weight: 400; margin: 0; }
+textarea.input { resize: vertical; min-height: 96px; }
+.error-list { margin: 0; padding-left: 1.1em; }
+.prewrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.goal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.goal-head h1 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); margin: 12px 0 0; max-width: 24ch; }
+.goal-meta-top { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.goal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.goal-main { display: grid; gap: 16px; }
+.goal-side { position: sticky; top: 84px; }
+.block h2 { font-size: 1.125rem; }
+.block > :last-child { margin-bottom: 0; }
+.big-countdown { display: grid; gap: 2px; margin-bottom: 14px; }
+.big-countdown .label { font-size: 0.8125rem; color: var(--muted); }
+.big-countdown strong { font-size: 2rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kv-stacked { grid-template-columns: minmax(0, 1fr); gap: 2px; margin-top: 18px; }
+.kv-stacked dt { font-size: 0.8125rem; margin-top: 10px; }
+.kv-stacked dd { overflow-wrap: anywhere; }
+.frozen { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+.vote-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; margin-top: 12px; }
+.vote-option { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 10px; align-content: start; }
+.btn-vote-done { background: var(--success); color: #fff; }
+.btn-vote-done:hover { background: color-mix(in srgb, var(--success) 85%, black); }
+.btn-vote-not { background: var(--danger); color: #fff; }
+.btn-vote-not:hover { background: color-mix(in srgb, var(--danger) 85%, black); }
+
+.result { margin: 8px 0 4px; }
+.result-bar { height: 12px; border-radius: 99px; background: var(--danger); overflow: hidden; }
+.result-bar span { display: block; height: 100%; background: var(--success); }
+.result-legend { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.875rem; color: var(--ink-2); }
+.reasons-title { font-size: 0.9375rem; margin-top: 20px; }
+.reasons { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.reasons li { padding: 10px 12px; border-left: 3px solid var(--danger); background: var(--danger-soft); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .goal-layout { grid-template-columns: minmax(0, 1fr); }
+  .goal-side { position: static; order: -1; }
+}
+@media (max-width: 640px) {
+  .grid-2, .vote-grid { grid-template-columns: minmax(0, 1fr); }
+  .section-head { flex-direction: column; align-items: stretch; }
 }

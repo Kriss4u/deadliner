@@ -6,6 +6,7 @@ import type { Deps } from './deps.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { securityHeaders } from './middleware/security.js';
 import { authRouter } from './routes/auth.js';
+import { goalsRouter } from './routes/goals.js';
 import { onboardingRouter } from './routes/onboarding.js';
 import { pagesRouter } from './routes/pages.js';
 import { settingsRouter } from './routes/settings.js';
@@ -42,6 +43,7 @@ export function createApp(deps: Deps): Express {
   app.use(loadSession(deps.sessions, config.isProduction));
 
   app.use(pagesRouter());
+  app.use(goalsRouter(deps));
   app.use(authRouter(deps));
   app.use(onboardingRouter(deps));
   app.use(settingsRouter(deps));
