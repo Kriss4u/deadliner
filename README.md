@@ -4,6 +4,12 @@ Set a goal with a deadline, ship it, and let other developers vote on whether it
 
 > Work in progress.
 
+## Features
+
+- Sign in with GitHub (only the public profile is read)
+- Email confirmation and mandatory two-factor authentication (TOTP) with recovery codes
+- Secure sessions: hashed tokens, HttpOnly cookies, CSRF protection, rate limiting
+
 ## Stack
 
 - **Node.js 22+**, **TypeScript**, **Express 5** — server-rendered HTML, no frontend framework
@@ -29,7 +35,13 @@ CREATE DATABASE deadliner_test OWNER deadliner;
 cp .env.example .env
 ```
 
-Set `DATABASE_URL` in `.env`, e.g. `postgres://deadliner:choose-a-password@localhost:5432/deadliner`.
+Set in `.env`:
+
+- `DATABASE_URL`, e.g. `postgres://deadliner:choose-a-password@localhost:5432/deadliner`
+- `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` from a GitHub OAuth app
+  (Settings → Developer settings → OAuth Apps, callback URL `http://localhost:3000/auth/github/callback`)
+
+In development, confirmation emails are not sent: they are saved to `var/mail/` and the link is printed in the terminal.
 
 ### 3. Run
 
@@ -56,8 +68,12 @@ src/
   app.ts            Express app: middleware and routes
   server.ts         Entry point: config, database, HTTP server
   config.ts         Environment variables, validated with zod
+  auth/             Session loading, CSRF, access guards
   db/               Connection pool, transactions, migration runner
-  lib/              Small shared helpers (HTML templating)
+  domain/           Product rules (limits, timeouts)
+  repos/            Database access, one class per table
+  services/         GitHub OAuth, email delivery
+  lib/              Shared helpers: HTML templating, crypto, TOTP, rate limiting
   middleware/       Security headers, error handling
   routes/           HTTP routes
   views/            Server-rendered pages
