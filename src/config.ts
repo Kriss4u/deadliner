@@ -12,11 +12,25 @@ const EnvSchema = z.object({
   DATABASE_URL: z
     .string({ error: 'is required (PostgreSQL connection string)' })
     .regex(/^postgres(ql)?:\/\//, 'must start with postgres://'),
+
+  // GitHub OAuth app: https://github.com/settings/developers
+  GITHUB_CLIENT_ID: z.string({ error: 'is required (GitHub OAuth app)' }).min(1),
+  GITHUB_CLIENT_SECRET: z.string({ error: 'is required (GitHub OAuth app)' }).min(1),
+
+  // Master secret for encryption keys and hashing. Must be long and random in production.
+  APP_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
+
+  // Email: without RESEND_API_KEY, emails are written to var/mail/ and logged to the console.
+  RESEND_API_KEY: z.string().min(1).optional(),
+  MAIL_FROM: z.string().default('Deadliner <onboarding@resend.dev>'),
 });
 
-export type Config = z.infer<typeof EnvSchema> & {
+export type Config = Omit<z.infer<typeof EnvSchema>, 'APP_SECRET'> & {
+  APP_SECRET: string;
   isProduction: boolean;
 };
+
+const DEV_SECRET = 'development-only-secret-do-not-use-in-production';
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = EnvSchema.safeParse(env);
@@ -26,5 +40,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .join('\n');
     throw new Error(`Invalid environment configuration:\n${problems}\nSee .env.example.`);
   }
-  return { ...parsed.data, isProduction: parsed.data.NODE_ENV === 'production' };
+  const isProduction = parsed.data.NODE_ENV === 'production';
+  if (!parsed.data.APP_SECRET && isProduction) {
+    throw new Error('APP_SECRET is required in production (at least 32 random characters).');
+  }
+  if (!parsed.data.APP_SECRET && parsed.data.NODE_ENV === 'development') {
+    console.warn('APP_SECRET is not set, using an insecure development secret.');
+  }
+  return { ...parsed.data, APP_SECRET: parsed.data.APP_SECRET ?? DEV_SECRET, isProduction };
 }
