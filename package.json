@@ -13,15 +13,19 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test --env-file-if-exists=.env.test \"test/**/*.test.ts\""
+    "test": "tsx --test --env-file-if-exists=.env.test \"test/**/*.test.ts\"",
+    "migrate": "tsx --env-file-if-exists=.env src/db/migrate.ts",
+    "migrate:prod": "node --env-file-if-exists=.env dist/db/migrate.js"
   },
   "dependencies": {
     "express": "^5.1.0",
+    "pg": "^8.16.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
     "tsx": "^4.20.0",
     "typescript": "^6.0.0"
   }

@@ -9,6 +9,9 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   APP_URL: z.url().default('http://localhost:3000'),
+  DATABASE_URL: z
+    .string({ error: 'is required (PostgreSQL connection string)' })
+    .regex(/^postgres(ql)?:\/\//, 'must start with postgres://'),
 });
 
 export type Config = z.infer<typeof EnvSchema> & {
