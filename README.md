@@ -9,6 +9,10 @@ Set a goal with a deadline, ship it, and let other developers vote on whether it
 - Sign in with GitHub (only the public profile is read)
 - Email confirmation and mandatory two-factor authentication (TOTP) with recovery codes
 - Secure sessions: hashed tokens, HttpOnly cookies, CSRF protection, rate limiting
+- Goals with a deadline, linked to the author's public GitHub repository
+- Submission before the deadline pins the latest commit; the goal is frozen afterwards
+- Community review: done / not done votes (a reason is required), hidden tally, one vote per person
+- Automatic resolution: minimum 3 votes, 60% threshold, one extension; reputation and streaks
 
 ## Stack
 
@@ -57,6 +61,7 @@ npm run dev       # http://localhost:3000, restarts on file changes
 | --- | --- |
 | `npm run dev` | Start the dev server with auto-reload |
 | `npm run migrate` | Apply new SQL migrations from `migrations/` |
+| `npm run seed` | Add demo users and goals (development only). `npm run seed -- --eligible <login>` also lets that user vote right away |
 | `npm test` | Run tests (integration tests need `TEST_DATABASE_URL` in `.env.test`) |
 | `npm run typecheck` | Type-check without building |
 | `npm run build` / `npm start` | Compile to `dist/` and run it (production) |
