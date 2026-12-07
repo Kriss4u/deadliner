@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test --env-file-if-exists=.env.test \"test/**/*.test.ts\"",
     "migrate": "tsx --env-file-if-exists=.env src/db/migrate.ts",
-    "migrate:prod": "node --env-file-if-exists=.env dist/db/migrate.js"
+    "migrate:prod": "node --env-file-if-exists=.env dist/db/migrate.js",
+    "seed": "tsx --env-file-if-exists=.env src/db/seed.ts"
   },
   "dependencies": {
     "express": "^5.1.0",
