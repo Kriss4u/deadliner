@@ -10,42 +10,8 @@ import { decrypt } from '../src/lib/crypto.js';
 import { timeStep, totpCode } from '../src/lib/totp.js';
 import { GitHubOAuth } from '../src/services/github.js';
 import { OutboxMailer } from '../src/services/mailer.js';
+import { Browser, csrfFrom } from './helpers/browser.js';
 import { createTestDb } from './helpers/db.js';
-
-/** A tiny browser: keeps cookies between requests and never follows redirects. */
-class Browser {
-  cookies = new Map<string, string>();
-  constructor(private readonly base: string) {}
-
-  async request(path: string, form?: Record<string, string>) {
-    const res = await fetch(this.base + path, {
-      method: form ? 'POST' : 'GET',
-      redirect: 'manual',
-      headers: {
-        cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; '),
-        ...(form ? { 'content-type': 'application/x-www-form-urlencoded' } : {}),
-      },
-      ...(form ? { body: new URLSearchParams(form).toString() } : {}),
-    });
-    for (const c of res.headers.getSetCookie()) {
-      const [pair, ...attrs] = c.split(';');
-      const [name, value = ''] = pair!.split('=');
-      if (attrs.some((a) => /max-age=0\b/i.test(a.trim())) || value === '') this.cookies.delete(name!.trim());
-      else this.cookies.set(name!.trim(), value);
-    }
-    const body = await res.text();
-    return { status: res.status, location: res.headers.get('location'), body };
-  }
-
-  get = (path: string) => this.request(path);
-  post = (path: string, form: Record<string, string>) => this.request(path, form);
-}
-
-function csrfFrom(body: string): string {
-  const m = body.match(/name="_csrf" value="([^"]+)"/);
-  assert.ok(m, 'page has a CSRF field');
-  return m[1]!;
-}
 
 const PROFILE = {
   id: 9001,
@@ -105,7 +71,7 @@ describe('sign-up and sign-in flow', { skip: !process.env.TEST_DATABASE_URL && '
   }
 
   it('rejects a callback with a wrong state', async () => {
-    const b = new Browser(browser['base']);
+    const b = new Browser(browser.base);
     await b.get('/auth/github');
     const res = await b.get('/auth/github/callback?code=abc&state=forged');
     assert.equal(res.location, '/login?error=state');
@@ -184,7 +150,7 @@ describe('sign-up and sign-in flow', { skip: !process.env.TEST_DATABASE_URL && '
   });
 
   it('locks the 2FA step after too many wrong codes', async () => {
-    const b = new Browser(browser['base']);
+    const b = new Browser(browser.base);
     await signInWithGitHub(b);
     const csrf = csrfFrom((await b.get('/login/2fa')).body);
     let last;
