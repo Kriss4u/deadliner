@@ -1,4 +1,5 @@
 import { html, type SafeHtml } from '../lib/html.js';
+import type { ViewContext } from './context.js';
 import { layout } from './layout.js';
 
 const STEPS = [
@@ -49,18 +50,20 @@ function heroPreview(): SafeHtml {
   </figure>`;
 }
 
-export function homePage(): SafeHtml {
+export function homePage(ctx: ViewContext, notice: SafeHtml = html``): SafeHtml {
   return layout({
+    ctx,
     title: 'Deadliner',
     nav: 'feed',
     body: html`
+      ${notice.value ? html`<div class="container notice-bar">${notice}</div>` : ''}
       <section class="hero">
         <div class="container hero-inner">
           <div class="hero-copy">
             <h1>Finish what you start.</h1>
             <p class="lead">Set a deadline for your side project, ship it, and let other developers decide whether it is really done.</p>
             <div class="hero-actions">
-              <a href="/login" class="btn btn-primary">Start a goal</a>
+              <a href="${ctx.user ? '/goals/new' : '/login'}" class="btn btn-primary">Start a goal</a>
               <a href="/how-it-works" class="btn btn-ghost">How it works</a>
             </div>
           </div>
@@ -83,8 +86,9 @@ export function homePage(): SafeHtml {
   });
 }
 
-export function howItWorksPage(): SafeHtml {
+export function howItWorksPage(ctx: ViewContext): SafeHtml {
   return layout({
+    ctx,
     title: 'How it works',
     nav: 'how',
     body: html`
@@ -107,9 +111,11 @@ export function howItWorksPage(): SafeHtml {
   });
 }
 
-export function errorPage(status: number, message: string): SafeHtml {
-  const title = status === 404 ? 'Page not found' : 'Something went wrong';
+export function errorPage(ctx: ViewContext, status: number, message: string): SafeHtml {
+  const title =
+    status === 404 ? 'Page not found' : status < 500 ? 'That did not work' : 'Something went wrong';
   return layout({
+    ctx,
     title,
     body: html`
       <section class="container section narrow error-page">

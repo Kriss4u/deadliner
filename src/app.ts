@@ -1,18 +1,21 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Express } from 'express';
-import type { Config } from './config.js';
-import type { Db } from './db/pool.js';
+import { loadSession } from './auth/middleware.js';
+import type { Deps } from './deps.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { securityHeaders } from './middleware/security.js';
+import { authRouter } from './routes/auth.js';
 import { pagesRouter } from './routes/pages.js';
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
-export function createApp(config: Config, db: Db): Express {
+export function createApp(deps: Deps): Express {
+  const { config, db } = deps;
   const app = express();
 
   app.disable('x-powered-by');
+  // Behind the host's proxy, trust X-Forwarded-For for the real client IP.
   app.set('trust proxy', config.isProduction ? 1 : false);
 
   app.use(securityHeaders({ isProduction: config.isProduction }));
@@ -22,7 +25,6 @@ export function createApp(config: Config, db: Db): Express {
       maxAge: config.isProduction ? '7d' : 0,
     }),
   );
-  app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
   // Used by the host to check the app is alive. Also verifies the database connection.
   app.get('/health', async (_req, res) => {
@@ -34,7 +36,11 @@ export function createApp(config: Config, db: Db): Express {
     }
   });
 
+  app.use(express.urlencoded({ extended: false, limit: '100kb' }));
+  app.use(loadSession(deps.sessions, config.isProduction));
+
   app.use(pagesRouter());
+  app.use(authRouter(deps));
 
   app.use(notFound);
   app.use(errorHandler({ isProduction: config.isProduction }));
