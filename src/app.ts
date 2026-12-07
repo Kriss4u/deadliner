@@ -8,6 +8,7 @@ import { securityHeaders } from './middleware/security.js';
 import { authRouter } from './routes/auth.js';
 import { onboardingRouter } from './routes/onboarding.js';
 import { pagesRouter } from './routes/pages.js';
+import { settingsRouter } from './routes/settings.js';
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -43,6 +44,7 @@ export function createApp(deps: Deps): Express {
   app.use(pagesRouter());
   app.use(authRouter(deps));
   app.use(onboardingRouter(deps));
+  app.use(settingsRouter(deps));
 
   app.use(notFound);
   app.use(errorHandler({ isProduction: config.isProduction }));
